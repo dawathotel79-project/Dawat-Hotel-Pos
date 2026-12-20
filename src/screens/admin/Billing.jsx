@@ -14,6 +14,15 @@ import { DEFAULT_BILL_COPIES, getBillCopies, setBillCopies } from '../../compone
 import { ReceiptIcon } from 'lucide-react';
 import { tableLabel } from '@/lib/tables';
 
+// ₹1,23,456 (Indian grouping); paise only when there are any
+const formatINR = (n) => {
+  const v = Number(n) || 0;
+  const paise = Math.round(v * 100) % 100 !== 0;
+  return new Intl.NumberFormat('en-IN', {
+    style: 'currency', currency: 'INR', minimumFractionDigits: paise ? 2 : 0, maximumFractionDigits: 2,
+  }).format(v);
+};
+
 const actionBtn = {
   display: 'inline-flex', alignItems: 'center', gap: 5,
   padding: '5px 10px', borderRadius: 6, border: '1.5px solid #E2E8F0',
@@ -85,10 +94,21 @@ export default function Billing() {
   // Hide the GST column when GST is 0% and none of the listed bills carry GST
   const showGst = (restaurant?.gstRate ?? 5) > 0 || bills.some(b => b.gstAmount > 0);
 
+  // Running table sales: open dine-in orders not billed yet (parcels left out), before GST / discount
+  const tableOrders = orders.filter(o => o.orderType !== 'takeaway');
+  const runningTotal = tableOrders.reduce((sum, o) => sum + (Number(o.totalAmount) || 0), 0);
+
   return (
     <div>
       <div className="page-header">
-        <h1>Billing</h1>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
+          <h1>Billing</h1>
+          <div className="running-sales" title="Total of all running table orders not billed yet (before GST and discount). Parcels not included." aria-live="polite">
+            <span className="running-sales-label">Total running table sales</span>
+            <span className="running-sales-amount">{ordersLoading ? '…' : formatINR(runningTotal)}</span>
+            <span className="running-sales-count">{tableOrders.length} table{tableOrders.length === 1 ? '' : 's'}</span>
+          </div>
+        </div>
         <div className="flex-gap">
           <div role="group" aria-label="Print copies" title="How many copies of each bill this computer prints"
             style={{ display: 'flex', alignItems: 'center', gap: 4, marginRight: 8, fontSize: 12, fontWeight: 600, color: '#4A5568' }}>

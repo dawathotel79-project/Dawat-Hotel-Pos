@@ -1873,3 +1873,40 @@ font-size:1.3rem;
   .skeleton-line { animation: none; }
 }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+/* Billing header: total of running (unbilled) table orders */
+.running-sales {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--primary-light);
+  border: 1px solid #ffd9c7;
+  font-family: 'Inter', sans-serif;
+  white-space: nowrap;
+}
+.running-sales-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #9a4a26;
+}
+.running-sales-amount {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--primary-dark);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+.running-sales-count {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+@media (max-width: 768px) {
+  .running-sales { gap: 8px; padding: 5px 12px; }
+  .running-sales-label { font-size: 0.66rem; }
+  .running-sales-amount { font-size: 1.05rem; }
+}
