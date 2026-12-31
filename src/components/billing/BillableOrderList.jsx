@@ -1,9 +1,10 @@
 'use client';
 
-import React from 'react';
-import { ClipboardListIcon } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { ClipboardListIcon, ClockIcon } from 'lucide-react';
 import { tableLabel } from '@/lib/tables';
 import Loader from '../../components/shared/Loader';
+import { runningTime } from '@/lib/running-time';
 
 // Open orders waiting for a bill. Tables that tapped "Call for Bill" are listed first.
 export const sortForBilling = (orders) => [...orders].sort((a, b) => {
@@ -13,6 +14,13 @@ export const sortForBilling = (orders) => [...orders].sort((a, b) => {
 });
 
 export default function BillableOrderList({ orders, selectedId, onSelect, loading = false }) {
+  // Keeps "45 min" moving on its own; only this screen's clock, no server call
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 15000);
+    return () => clearInterval(t);
+  }, []);
+
   if (loading) return <div className="card"><Loader compact label="Loading orders…" /></div>;
   if (orders.length === 0) {
     return (
@@ -42,7 +50,15 @@ export default function BillableOrderList({ orders, selectedId, onSelect, loadin
                   ? `Parcel ${o.takeawayToken ? `(${o.takeawayToken})` : `#${o.orderNumber}`}${o.customerName ? ` • ${o.customerName}` : ''}`
                   : `Order #${o.orderNumber} — Table T${[o.tableNumber, ...(o.joinedTables || [])].map(tableLabel).join(' + T')}`}
               </strong>
-              <span className="badge badge-orange">₹{o.totalAmount}</span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
+                {!isTakeaway && o.createdAt && (
+                  <span className="badge badge-blue" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontWeight: 700, whiteSpace: 'nowrap' }}
+                    title={`Table running since the first order at ${new Date(o.createdAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}`}>
+                    <ClockIcon size={12} /> {runningTime(o.createdAt, now)}
+                  </span>
+                )}
+                <span className="badge badge-orange">₹{o.totalAmount}</span>
+              </span>
             </div>
             <div className="text-sm text-muted" style={{ marginTop: 4, display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
               <span>{o.items.length} items • <span style={{ textTransform: 'capitalize' }}>{o.status}</span></span>
