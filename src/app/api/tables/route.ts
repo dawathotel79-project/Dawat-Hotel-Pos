@@ -8,7 +8,10 @@ import { parseTableNumber, tableLabel } from '@/lib/tables';
 
 export const GET = route(async () => {
   const ctx = await requireStaff();
-  const rows = must(await db().from('restaurant_tables').select('*').eq('restaurant_id', ctx.restaurantId).order('table_number'));
+  // current_order: when the table's open order started, for the running time on the captain's cards
+  const rows = must(await db().from('restaurant_tables')
+    .select('*, current_order:orders!restaurant_tables_current_order_fk(created_at)')
+    .eq('restaurant_id', ctx.restaurantId).order('table_number'));
   return json(rows.map(tableDoc));
 });
 

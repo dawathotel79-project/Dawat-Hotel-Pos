@@ -64,6 +64,8 @@ export function tableDoc(t: Row) {
     capacity: t.capacity,
     status: t.status,
     currentOrderId: t.current_order_id,
+    // First order time of the open order (only when the query embeds current_order)
+    runningSince: t.current_order?.created_at ?? null,
     customerCount: t.customer_count,
     billRequested: t.bill_requested,
     billRequestedAt: t.bill_requested_at,

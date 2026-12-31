@@ -5,11 +5,12 @@ import axios from 'axios';
 import toast from 'react-hot-toast';
 import { useSocket } from '../../context/SocketContext';
 import OrderModal from './OrderModal';
-import { ArmchairIcon, XIcon } from 'lucide-react';
+import { ArmchairIcon, ClockIcon, XIcon } from 'lucide-react';
 import TableSectionSelect, { useTableSection } from '../../components/shared/TableSectionSelect';
 import MergeTablesModal from '../../components/shared/MergeTablesModal';
 import ShiftTableModal from '../../components/shared/ShiftTableModal';
 import { TABLE_SECTIONS, sectionLabel, tableLabel } from '../../lib/tables';
+import { runningTime } from '../../lib/running-time';
 
 export default function WaiterTables() {
   const [tables, setTables] = useState([]);
@@ -23,6 +24,12 @@ export default function WaiterTables() {
   const [showMerge, setShowMerge] = useState(false);
   const [showShift, setShowShift] = useState(false);
   const socket = useSocket();
+  // Keeps "45 min" moving on its own; only this device's clock, no server call
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 15000);
+    return () => clearInterval(t);
+  }, []);
 
   const load = async () => {
     try {
@@ -129,6 +136,7 @@ export default function WaiterTables() {
               const mainOf = t.mergedInto ? tables.find(x => x.tableNumber === t.mergedInto) : null;
               const shownStatus = mainOf ? (mainOf.status === 'occupied' ? 'occupied' : 'reserved') : t.status;
               const cfg = statusConfig[shownStatus] || statusConfig.reserved;
+              const runningSince = shownStatus === 'occupied' ? (mainOf || t).runningSince : null;
               const clickable = !t.mergedInto || Boolean(mainOf);
               return (
                 <button
@@ -151,6 +159,10 @@ export default function WaiterTables() {
                     <span className="wt-card-dot" style={{ background: cfg.dot }} />
                     <span style={{ color: cfg.color, fontWeight: 700, fontSize: 12 }}>{cfg.label}</span>
                   </div>
+
+                  {runningSince && (
+                    <div className="wt-card-time"><ClockIcon size={12} /> {runningTime(runningSince, now)}</div>
+                  )}
 
                   <div className="wt-card-cap">
                     {t.capacity} seats
